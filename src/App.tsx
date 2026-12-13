@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useEffect, useMemo, useState } from 'react';
 import { AboutCreatorSection } from './components/AboutCreatorSection';
@@ -273,6 +274,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <RhynekoApp />
+      <Analytics />
     </ErrorBoundary>
   );
 }
