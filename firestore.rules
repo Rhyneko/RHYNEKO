@@ -1,0 +1,343 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rhynekomedia@gmail.com';
+    }
+
+    function isValidDrop(data) {
+      return data.keys().hasAll([
+          'senderUid', 'kind', 'title', 'artist', 'albumTitle', 'releaseYear',
+          'genre', 'originCity', 'moodNote', 'artworkUrl', 'previewUrl',
+          'externalUrl', 'status', 'timesExchanged', 'resonances',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'senderUid', 'kind', 'title', 'artist', 'albumTitle', 'releaseYear',
+          'genre', 'originCity', 'moodNote', 'artworkUrl', 'previewUrl',
+          'externalUrl', 'status', 'timesExchanged', 'resonances',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.senderUid)
+        && data.kind in ['song', 'album']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 120
+        && data.albumTitle is string && data.albumTitle.size() <= 140
+        && data.releaseYear is string && data.releaseYear.size() <= 10
+        && data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60
+        && data.originCity is string && data.originCity.size() <= 80
+        && data.moodNote is string && data.moodNote.size() <= 200
+        && data.artworkUrl is string && data.artworkUrl.size() <= 500
+        && data.previewUrl is string && data.previewUrl.size() <= 500
+        && data.externalUrl is string && data.externalUrl.size() <= 500
+        && data.status in ['available', 'archived']
+        && data.timesExchanged is int && data.timesExchanged >= 0 && data.timesExchanged <= 1000000
+        && data.resonances is int && data.resonances >= 0 && data.resonances <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExchange(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'sentDropId', 'sentKind', 'sentTitle', 'sentArtist',
+          'sentArtworkUrl', 'receivedDropId', 'receivedKind', 'receivedTitle',
+          'receivedArtist', 'receivedAlbumTitle', 'receivedReleaseYear',
+          'receivedGenre', 'receivedOriginCity', 'receivedMoodNote',
+          'receivedArtworkUrl', 'receivedPreviewUrl', 'receivedExternalUrl',
+          'resonated', 'savedToShelf', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'sentDropId', 'sentKind', 'sentTitle', 'sentArtist',
+          'sentArtworkUrl', 'receivedDropId', 'receivedKind', 'receivedTitle',
+          'receivedArtist', 'receivedAlbumTitle', 'receivedReleaseYear',
+          'receivedGenre', 'receivedOriginCity', 'receivedMoodNote',
+          'receivedArtworkUrl', 'receivedPreviewUrl', 'receivedExternalUrl',
+          'resonated', 'savedToShelf', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && isValidId(data.sentDropId)
+        && data.sentKind in ['song', 'album']
+        && data.sentTitle is string && data.sentTitle.size() >= 1 && data.sentTitle.size() <= 140
+        && data.sentArtist is string && data.sentArtist.size() >= 1 && data.sentArtist.size() <= 120
+        && data.sentArtworkUrl is string && data.sentArtworkUrl.size() <= 500
+        && isValidId(data.receivedDropId)
+        && data.receivedKind in ['song', 'album']
+        && data.receivedTitle is string && data.receivedTitle.size() >= 1 && data.receivedTitle.size() <= 140
+        && data.receivedArtist is string && data.receivedArtist.size() >= 1 && data.receivedArtist.size() <= 120
+        && data.receivedAlbumTitle is string && data.receivedAlbumTitle.size() <= 140
+        && data.receivedReleaseYear is string && data.receivedReleaseYear.size() <= 10
+        && data.receivedGenre is string && data.receivedGenre.size() >= 1 && data.receivedGenre.size() <= 60
+        && data.receivedOriginCity is string && data.receivedOriginCity.size() <= 80
+        && data.receivedMoodNote is string && data.receivedMoodNote.size() <= 200
+        && data.receivedArtworkUrl is string && data.receivedArtworkUrl.size() <= 500
+        && data.receivedPreviewUrl is string && data.receivedPreviewUrl.size() <= 500
+        && data.receivedExternalUrl is string && data.receivedExternalUrl.size() <= 500
+        && data.resonated is bool
+        && data.savedToShelf is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll([
+          'senderUid', 'category', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'senderUid', 'category', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.senderUid)
+        && data.category in ['advice', 'problem']
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 500
+        && data.status in ['open', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDonationSetting(data) {
+      return data.keys().hasAll(['donationUrl', 'platformLabel', 'updatedAt'])
+        && data.keys().hasOnly(['donationUrl', 'platformLabel', 'updatedAt'])
+        && data.donationUrl is string && data.donationUrl.size() <= 500
+        && data.platformLabel is string && data.platformLabel.size() <= 60
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDonorShoutout(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'displayName', 'socialHandle', 'note', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'displayName', 'socialHandle', 'note', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.socialHandle is string && data.socialHandle.size() <= 80
+        && data.note is string && data.note.size() <= 160
+        && data.status in ['pending', 'visible', 'hidden']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDonorProof(data) {
+      return data.keys().hasAll(['ownerUid', 'proofDetail', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'proofDetail', 'createdAt'])
+        && isValidId(data.ownerUid)
+        && data.proofDetail is string && data.proofDetail.size() >= 4 && data.proofDetail.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    match /drops/{dropId} {
+      allow get: if isSignedIn()
+        && isValidId(dropId)
+        && (existing().status == 'available' || existing().senderUid == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (existing().status == 'available' || existing().senderUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(dropId)
+        && isValidDrop(incoming())
+        && incoming().senderUid == request.auth.uid
+        && incoming().status == 'available'
+        && incoming().timesExchanged == 0
+        && incoming().resonances == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(dropId)
+        && isValidDrop(incoming())
+        && existing().status == 'available'
+        && incoming().senderUid == existing().senderUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().senderUid != request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['timesExchanged', 'updatedAt'])
+            && incoming().timesExchanged == existing().timesExchanged + 1
+          )
+          || (
+            existing().senderUid != request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['resonances', 'updatedAt'])
+            && incoming().resonances == existing().resonances + 1
+          )
+          || (
+            existing().senderUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && incoming().status == 'archived'
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(dropId)
+        && existing().senderUid == request.auth.uid;
+    }
+
+    match /exchanges/{exchangeId} {
+      allow get: if isSignedIn()
+        && isValidId(exchangeId)
+        && existing().ownerUid == request.auth.uid;
+
+      allow list: if isSignedIn() && existing().ownerUid == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(exchangeId)
+        && isValidExchange(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().resonated == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/drops/$(incoming().sentDropId))
+        && (
+          exists(/databases/$(database)/documents/drops/$(incoming().receivedDropId))
+          || incoming().receivedDropId.matches('^archive_[a-z0-9_]+$')
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(exchangeId)
+        && isValidExchange(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().sentDropId == existing().sentDropId
+        && incoming().receivedDropId == existing().receivedDropId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().resonated == false
+            && incoming().resonated == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['resonated', 'updatedAt'])
+          )
+          || incoming().diff(existing()).affectedKeys().hasOnly(['savedToShelf', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(exchangeId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    match /support_tickets/{ticketId} {
+      allow get: if isSignedIn()
+        && isValidId(ticketId)
+        && (existing().senderUid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (existing().senderUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().senderUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().senderUid == existing().senderUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(ticketId)
+        && (existing().senderUid == request.auth.uid || isAdmin());
+    }
+
+    match /settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && isValidId(settingId)
+        && isValidDonationSetting(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /donor_shoutouts/{shoutoutId} {
+      allow get: if isValidId(shoutoutId)
+        && (existing().status == 'visible'
+          || (isSignedIn() && existing().ownerUid == request.auth.uid)
+          || isAdmin());
+
+      allow list: if existing().status == 'visible'
+        || (isSignedIn() && existing().ownerUid == request.auth.uid)
+        || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(shoutoutId)
+        && isValidDonorShoutout(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && (incoming().status == 'pending' || (isAdmin() && incoming().status == 'visible'))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/donor_shoutouts/$(shoutoutId)/private/proof);
+
+      allow update: if isAdmin()
+        && isValidId(shoutoutId)
+        && isValidDonorShoutout(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(shoutoutId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+
+      match /private/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(shoutoutId)
+          && docId == 'proof'
+          && (get(/databases/$(database)/documents/donor_shoutouts/$(shoutoutId)).data.ownerUid == request.auth.uid
+            || isAdmin());
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(shoutoutId)
+          && docId == 'proof'
+          && isValidDonorProof(incoming())
+          && incoming().ownerUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && getAfter(/databases/$(database)/documents/donor_shoutouts/$(shoutoutId)).data.ownerUid == request.auth.uid;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(shoutoutId)
+          && docId == 'proof'
+          && (get(/databases/$(database)/documents/donor_shoutouts/$(shoutoutId)).data.ownerUid == request.auth.uid
+            || isAdmin());
+      }
+    }
+  }
+}

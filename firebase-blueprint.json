@@ -1,0 +1,406 @@
+{
+  "entities": {
+    "Drop": {
+      "title": "Drop",
+      "description": "An anonymous song or album offering placed into the global RHYNEKO exchange pool.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Opaque authenticated sender UID used strictly for ownership and preventing self-matching. Never displayed.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Whether the exchange item is a single song or a full album.",
+          "enum": ["song", "album"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the song or album.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "artist": {
+          "type": "string",
+          "description": "Performing artist or composer.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "albumTitle": {
+          "type": "string",
+          "description": "Parent album title when sending a song, or same as title for albums.",
+          "maxLength": 140
+        },
+        "releaseYear": {
+          "type": "string",
+          "description": "Four-digit release year.",
+          "maxLength": 10
+        },
+        "genre": {
+          "type": "string",
+          "description": "Primary musical genre or movement.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "originCity": {
+          "type": "string",
+          "description": "Broad city or region chosen by sender (never personal address).",
+          "maxLength": 80
+        },
+        "moodNote": {
+          "type": "string",
+          "description": "Short anonymous listening context left for a stranger.",
+          "maxLength": 200
+        },
+        "artworkUrl": {
+          "type": "string",
+          "description": "Cover artwork URL or bundled asset path.",
+          "maxLength": 500
+        },
+        "previewUrl": {
+          "type": "string",
+          "description": "Optional audio preview stream URL.",
+          "maxLength": 500
+        },
+        "externalUrl": {
+          "type": "string",
+          "description": "Optional external listening link.",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Circulation status in the global pool.",
+          "enum": ["available", "archived"]
+        },
+        "timesExchanged": {
+          "type": "integer",
+          "description": "Count of anonymous trades that delivered this sound."
+        },
+        "resonances": {
+          "type": "integer",
+          "description": "Anonymous gratitude signals sent by recipients."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the drop was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "senderUid",
+        "kind",
+        "title",
+        "artist",
+        "albumTitle",
+        "releaseYear",
+        "genre",
+        "originCity",
+        "moodNote",
+        "artworkUrl",
+        "previewUrl",
+        "externalUrl",
+        "status",
+        "timesExchanged",
+        "resonances",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Exchange": {
+      "title": "Exchange",
+      "description": "A user's private record of a 1-for-1 anonymous sound trade.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated owner UID of this exchange shelf record.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sentDropId": {
+          "type": "string",
+          "description": "ID of the drop sent by the owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sentKind": {
+          "type": "string",
+          "enum": ["song", "album"]
+        },
+        "sentTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "sentArtist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sentArtworkUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "receivedDropId": {
+          "type": "string",
+          "description": "ID of the stranger's drop received in return.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "receivedKind": {
+          "type": "string",
+          "enum": ["song", "album"]
+        },
+        "receivedTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "receivedArtist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "receivedAlbumTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "receivedReleaseYear": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "receivedGenre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "receivedOriginCity": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "receivedMoodNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "receivedArtworkUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "receivedPreviewUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "receivedExternalUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "resonated": {
+          "type": "boolean",
+          "description": "Whether the recipient sent anonymous appreciation for this discovery."
+        },
+        "savedToShelf": {
+          "type": "boolean",
+          "description": "Whether bookmarked on the listener's personal shelf."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "sentDropId",
+        "sentKind",
+        "sentTitle",
+        "sentArtist",
+        "sentArtworkUrl",
+        "receivedDropId",
+        "receivedKind",
+        "receivedTitle",
+        "receivedArtist",
+        "receivedAlbumTitle",
+        "receivedReleaseYear",
+        "receivedGenre",
+        "receivedOriginCity",
+        "receivedMoodNote",
+        "receivedArtworkUrl",
+        "receivedPreviewUrl",
+        "receivedExternalUrl",
+        "resonated",
+        "savedToShelf",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Feedback, advice, or bug report sent by a user to the RHYNEKO creator.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["advice", "problem"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderUid",
+        "category",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DonationSetting": {
+      "title": "DonationSetting",
+      "description": "Creator-configured donation destination link.",
+      "type": "object",
+      "properties": {
+        "donationUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "platformLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["donationUrl", "platformLabel", "updatedAt"]
+    },
+    "DonorShoutout": {
+      "title": "DonorShoutout",
+      "description": "Public thank-you entry submitted by a RHYNEKO supporter with their chosen name or social handle.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public name or handle chosen by the supporter.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "socialHandle": {
+          "type": "string",
+          "description": "Optional public social media handle.",
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short thank-you note from the supporter.",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["visible", "hidden"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "displayName",
+        "socialHandle",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DonorProof": {
+      "title": "DonorProof",
+      "description": "Private contribution proof submitted alongside a donor shoutout for creator verification.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "proofDetail": {
+          "type": "string",
+          "description": "Cash App $tag, transaction ID, amount, or receipt reference.",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "proofDetail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/drops/{dropId}": {
+      "schema": { "$ref": "#/entities/Drop" },
+      "description": "Global anonymous circulation pool of songs and albums."
+    },
+    "/exchanges/{exchangeId}": {
+      "schema": { "$ref": "#/entities/Exchange" },
+      "description": "Private 1-for-1 trade records owned by individual listeners."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User advice and problem reports readable by the sender and creator."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/DonationSetting" },
+      "description": "Creator-managed donation link configuration."
+    },
+    "/donor_shoutouts/{shoutoutId}": {
+      "schema": { "$ref": "#/entities/DonorShoutout" },
+      "description": "Supporter wall displaying verified public names and social handles of contributors."
+    },
+    "/donor_shoutouts/{shoutoutId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/DonorProof" },
+      "description": "Private proof of contribution readable only by the submitter and creator."
+    }
+  }
+}

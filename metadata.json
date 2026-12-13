@@ -1,0 +1,6 @@
+{
+  "name": "RHYNEKO",
+  "description": "Found through sound. A global, anonymous music-exchange platform where strangers trade songs and albums across the world.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
